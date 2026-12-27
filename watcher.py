@@ -897,6 +897,12 @@ def main():
             print("停止中なのでスキップ")
             return 0
 
+    # 第1段階の技能が終わったので、仮免の学科試験に受かるまで自動予約は止める
+    # （2段階の予約は仮免後までできず、1段階の残りの予約はキャンセル料の対象になる）
+    if env("PAUSE_UNTIL_KARIMEN", "on") == "on" and not APPROVE:
+        print("仮免待ちのため停止中（自動予約はしない）")
+        return 0
+
     if TARGET_DATES_RAW:
         try:
             parse_dates(TARGET_DATES_RAW)
