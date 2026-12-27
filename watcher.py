@@ -422,6 +422,28 @@ def _kako(session, r, have):
                + "\n予約はしていません。取るなら予約サイトで「仮効」を選んでください\n" + TARGET_URL)
 
 
+def report_reservations():
+    """予約は何もせず、自分の予約（技能・検定・仮効など）をログに出して、カレンダーを更新する"""
+    session = requests.Session()
+    session.headers["User-Agent"] = "Mozilla/5.0"
+    r = login(session)
+    soup = _soup(r)
+    today = datetime.now(JST).date()
+    mine = []
+    for tr in soup.find_all("tr"):
+        tds = tr.find_all("td", recursive=False)
+        if len(tds) != 12:
+            continue
+        head = tds[0].get_text(strip=True)
+        if len(head) < 5 or head[2] != "/" or not head[:2].isdigit():
+            continue
+        for i, td in enumerate(tds[1:]):
+            if "Have" in " ".join(td.get("class", [])):
+                mine.append(f"{head} {PERIOD_TIMES[i]} {td.get_text(strip=True)}")
+    print("自分の予約: " + (" / ".join(mine) or "なし"))
+    update_calendar([x for x in read_table(r) if x["state"] == "have"])
+
+
 def fetch_slots(session):
     """空き枠と自分の予約を返す: (free, have, reservelist_response)"""
     r = login(session)
@@ -901,6 +923,8 @@ def main():
     # （2段階の予約は仮免後までできず、1段階の残りの予約はキャンセル料の対象になる）
     if env("PAUSE_UNTIL_KARIMEN", "on") == "on" and not APPROVE:
         print("仮免待ちのため停止中（自動予約はしない）")
+        if env("FORCE_CHECK") == "true" and not in_maintenance(datetime.now(JST)):
+            report_reservations()
         return 0
 
     if TARGET_DATES_RAW:
