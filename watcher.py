@@ -46,7 +46,7 @@ TARGET_DATES_RAW = env("TARGET_DATES")  # 例: "12/12, 12/13, 12/20~12/27"
 TARGET_TIMES = [t for t in env("TARGET_TIMES").replace("、", ",").split(",") if t]  # 例: "9:10,16:00"（空なら全部）
 APPROVE = env("APPROVE")  # 承認された枠 "2026-12-27|8"（日付|時限）
 AUTO_MIN_DAYS = 4          # 自動予約は4日以上先だけ。1〜3日先は承認制（Discordのリンクから）
-SETTINGS_URL = "https://sou-0828.github.io/slot-watcher/"
+SETTINGS_URL = "https://lethe09.github.io/slot-watcher/"
 MODE = env("MODE", "notify")  # notify = 通知だけ / auto = 1回に1枠だけ自動予約
 
 
